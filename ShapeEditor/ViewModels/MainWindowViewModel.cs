@@ -7,9 +7,9 @@ namespace ShapeEditor.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    private readonly Rectangle _rectangle = new Rectangle();
+    private readonly Rectangle _rectangle = new ();
     
-    private readonly Circle _circle = new Circle();
+    private readonly Circle _circle = new ();
     
     [ObservableProperty]
     private Shape _currentShape;
@@ -49,7 +49,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             if (value && CurrentShape is not Circle)
             {
-                CurrentShape = _rectangle;
+                CurrentShape = _circle;
                 
                 OnPropertyChanged(nameof(IsRectangleSelected));
                 OnPropertyChanged(nameof(IsCircleSelected));

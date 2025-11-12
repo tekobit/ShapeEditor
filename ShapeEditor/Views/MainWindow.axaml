@@ -9,12 +9,62 @@
         Icon="/Assets/avalonia-logo.ico"
         Title="ShapeEditor">
 
-    <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
-        <vm:MainWindowViewModel/>
-    </Design.DataContext>
+    <Grid ColumnDefinitions="300,*">
+        <StackPanel Grid.Column="0" Margin="10" Spacing="10">
+            
+            <TextBlock Text="Choose figure:" FontWeight="Bold"/>
+            <StackPanel Orientation="Horizontal" Spacing="10">
+                <RadioButton Content="Rectangle" IsChecked="{Binding IsRectangleSelected}"/>
+                <RadioButton Content="Circle" IsChecked="{Binding IsCircleSelected}"/>
+            </StackPanel>
+            
+            <TextBlock Text="Configuration:" FontWeight="Bold" Margin="0,15,0,0"/>
+            <TextBlock Text="Figure color"/>
+            <ColorPicker Color="{Binding FigureColor}" HorizontalAlignment="Left"/>
+            
+            <TextBlock Text="Figure text"/>
+            <TextBox Text="{Binding FigureText}"/>
+            
+            <TextBlock Text="Text color"/>
+            <ColorPicker Color="{Binding FigureTextColor}" HorizontalAlignment="Left"/>
 
-    <TextBlock Text="{Binding Greeting}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            <StackPanel Spacing="5" IsVisible="{Binding IsRectangleSelected}">
+                <TextBlock Text="Width"/>
+                <Grid ColumnDefinitions="*,60">
+                    <Slider Grid.Column="0" Minimum="10" Maximum="500" Value="{Binding RectangleWidth}" Margin="0,0,5,0"/>
+                    <TextBox Grid.Column="1" Text="{Binding RectangleWidth, StringFormat='{}{0:F2}'}" TextAlignment="Center" Height="20" VerticalContentAlignment="Center" Padding="0"/>
+                </Grid>
+                
+                <TextBlock Text="Height"/>
+                <Grid ColumnDefinitions="*,60">
+                    <Slider Grid.Column="0" Minimum="10" Maximum="500" Value="{Binding RectangleHeight}" Margin="0,0,5,0"/>
+                    <TextBox Grid.Column="1" Text="{Binding RectangleHeight, StringFormat='{}{0:F2}'}" TextAlignment="Center" Height="20" VerticalContentAlignment="Center" Padding="0"/>
+                </Grid>
+                
+                <TextBlock Text="Rotation angle"/>
+                <Grid ColumnDefinitions="*,60">
+                    <Slider Grid.Column="0" Minimum="0" Maximum="360" Value="{Binding RectangleRotationAngle}" Margin="0,0,5,0"/>
+                    <TextBox Grid.Column="1" Text="{Binding RectangleRotationAngle, StringFormat='{}{0:F2}'}" TextAlignment="Center" Height="20" VerticalContentAlignment="Center" Padding="0"/>
+                </Grid>
+            </StackPanel>
 
+            <StackPanel Spacing="5" IsVisible="{Binding IsCircleSelected}">
+                <TextBlock Text="Horizontal squeeze"/>
+                <Grid ColumnDefinitions="*,60">
+                    <Slider Grid.Column="0" Minimum="0.1" Maximum="3.0" Value="{Binding CircleHorizontalSqueeze}" Margin="0,0,5,0"/>
+                    <TextBox Grid.Column="1" Text="{Binding CircleHorizontalSqueeze, StringFormat='{}{0:F2}'}" TextAlignment="Center" Height="20" VerticalContentAlignment="Center" Padding="0"/>
+                </Grid>
+
+                <TextBlock Text="Vertical squeeze"/>
+                <Grid ColumnDefinitions="*,60">
+                    <Slider Grid.Column="0" Minimum="0.1" Maximum="3.0" Value="{Binding CircleVerticalSqueeze}" Margin="0,0,5,0"/>
+                    <TextBox Grid.Column="1" Text="{Binding CircleVerticalSqueeze, StringFormat='{}{0:F2}'}" TextAlignment="Center" Height="20" VerticalContentAlignment="Center" Padding="0"/>
+                </Grid>
+            </StackPanel>
+
+        </StackPanel>
+
+        <Border Grid.Column="1" BorderBrush="Gray" BorderThickness="1" Margin="0,10,10,10" Background="#F0F0F0">
+        </Border>
+    </Grid>
 </Window>
