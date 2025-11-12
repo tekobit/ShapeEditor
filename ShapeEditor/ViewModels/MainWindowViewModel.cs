@@ -1,4 +1,5 @@
-﻿using Avalonia.Media;
+﻿using System;
+using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ShapeEditor.Models;
 
@@ -12,6 +13,18 @@ public partial class MainWindowViewModel : ViewModelBase
     
     [ObservableProperty]
     private Shape _currentShape;
+    
+    [ObservableProperty]
+    private double _maxRectangleWidth;
+    
+    [ObservableProperty]
+    private double _maxRectangleHeight;
+    
+    [ObservableProperty]
+    private double _maxHorizontalSqueeze = 3.0; // Значение по умолчанию
+
+    [ObservableProperty]
+    private double _maxVerticalSqueeze = 3.0;
     
     public MainWindowViewModel()
     {
@@ -84,6 +97,36 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(CircleVerticalSqueeze));
     }
 
+    partial void OnMaxRectangleWidthChanged(double value)
+    {
+        if (RectangleWidth > value)
+        {
+            RectangleWidth = value;
+        }
+    }
+
+    partial void OnMaxRectangleHeightChanged(double value)
+    {
+        if (RectangleHeight > value)
+        {
+            RectangleHeight = value;
+        }
+    }
+    partial void OnMaxHorizontalSqueezeChanged(double value)
+    {
+        if (CircleHorizontalSqueeze > value)
+        {
+            CircleHorizontalSqueeze = value;
+        }
+    }
+
+    partial void OnMaxVerticalSqueezeChanged(double value)
+    {
+        if (CircleVerticalSqueeze > value)
+        {
+            CircleVerticalSqueeze = value;
+        }
+    }
     
     // for selection buttons
     public bool IsRectangleSelected

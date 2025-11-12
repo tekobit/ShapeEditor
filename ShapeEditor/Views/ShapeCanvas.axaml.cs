@@ -13,22 +13,20 @@ namespace ShapeEditor.Views;
 public partial class ShapeCanvas : Control
 {
     private Shape? _previousShape;
-    
-    private const double DefaultCircleRadius = 100.0;
-    
-    static ShapeCanvas()
-    {
-        AffectsRender<ShapeCanvas>(ShapeProperty);
-    }
-    
-    public static readonly StyledProperty<Shape?> ShapeProperty =
-        AvaloniaProperty.Register<ShapeCanvas, Shape?>(nameof(Shape));        
 
     public Shape? Shape
     {
         get => GetValue(ShapeProperty);
         set => SetValue(ShapeProperty, value);
     }
+
+    static ShapeCanvas()
+    {
+        AffectsRender<ShapeCanvas>(ShapeProperty);
+    }
+
+    public static readonly StyledProperty<Shape?> ShapeProperty =
+        AvaloniaProperty.Register<ShapeCanvas, Shape?>(nameof(Shape));
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -53,6 +51,28 @@ public partial class ShapeCanvas : Control
     {
         InvalidateVisual();
     }
+    
+    protected override Size ArrangeOverride(Size finalSize)
+    {
+        var arrangedSize = base.ArrangeOverride(finalSize);
+
+        if (DataContext is ViewModels.MainWindowViewModel vm)
+        {
+            vm.MaxRectangleWidth = arrangedSize.Width;
+            vm.MaxRectangleHeight = arrangedSize.Height;
+            
+            double baseRadius = Math.Min(arrangedSize.Width, arrangedSize.Height) * 0.45;
+            
+            if (baseRadius > 0)
+            {
+                vm.MaxHorizontalSqueeze = arrangedSize.Width / (baseRadius * 2);
+                vm.MaxVerticalSqueeze = arrangedSize.Height / (baseRadius * 2);
+            }
+        }
+
+        return arrangedSize;
+    }
+    
 
     public override void Render(DrawingContext drawingContext)
     {
@@ -101,8 +121,10 @@ public partial class ShapeCanvas : Control
         
         var center = new Point(Bounds.Width / 2, Bounds.Height / 2);
 
-        var radiusX = DefaultCircleRadius* circle.HorizontalSqueeze;
-        var radiusY = DefaultCircleRadius*circle.VerticalSqueeze;
+        var baseRadius = Math.Min(Bounds.Width, Bounds.Height) * 0.45;
+        
+        var radiusX = baseRadius* circle.HorizontalSqueeze;
+        var radiusY = baseRadius*circle.VerticalSqueeze;
         
         var transform = Matrix.CreateTranslation(center);
         

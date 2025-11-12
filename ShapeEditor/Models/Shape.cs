@@ -12,7 +12,7 @@ public abstract class Shape : INotifyPropertyChanged
 
     protected Shape()
     {
-        _color = Colors.Black;
+        _color = Colors.White;
         _text = "text";
         _textColor = Colors.Black;
     }
