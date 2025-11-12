@@ -1,5 +1,6 @@
 ﻿using System;
 using System.ComponentModel;
+using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
@@ -12,6 +13,8 @@ namespace ShapeEditor.Views;
 public partial class ShapeCanvas : Control
 {
     private Shape? _previousShape;
+    
+    private const double DefaultCircleRadius = 100.0;
     
     static ShapeCanvas()
     {
@@ -86,12 +89,79 @@ public partial class ShapeCanvas : Control
         using (drawingContext.PushTransform(transform))
         {
             drawingContext.DrawRectangle(brush, pen, canvasRectangle);
+            DrawText(drawingContext, rectangle, rectangle.Width, rectangle.Height);
         }
 
     }
 
     private void DrawCircle(DrawingContext drawingContext, Circle circle)
     {
-        throw new NotImplementedException();
+        var brush = new SolidColorBrush(circle.Color);
+        var pen = new Pen(Brushes.Black);
+        
+        var center = new Point(Bounds.Width / 2, Bounds.Height / 2);
+
+        var radiusX = DefaultCircleRadius* circle.HorizontalSqueeze;
+        var radiusY = DefaultCircleRadius*circle.VerticalSqueeze;
+        
+        var transform = Matrix.CreateTranslation(center);
+        
+        using (drawingContext.PushTransform(transform))
+        {
+            drawingContext.DrawEllipse(
+                brush,
+                pen,
+                new Point(0,0),
+                radiusX,
+                radiusY);
+            DrawText(drawingContext, circle, radiusX, radiusY);
+        }
+    }
+
+    private void DrawText(DrawingContext drawingContext, Shape shape, double maxWidth, double maxHeight)
+    {
+        if (string.IsNullOrEmpty(shape.Text)) return;
+        
+        var fontsize = CalculateFontSize(shape.Text, maxWidth, maxHeight);
+
+        if (fontsize<1) return;
+        
+        
+
+        var formatted = new FormattedText(
+            shape.Text,
+            CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            new Typeface("Arial"),
+            fontsize,
+            new SolidColorBrush(shape.TextColor));
+        
+        var center = new  Point(- formatted.Width/2, - formatted.Height/2);
+        
+        drawingContext.DrawText(formatted, center);
+    }
+
+    private double CalculateFontSize(string shapeText, double maxWidth, double maxHeight)
+    {
+        const double initialFontsize = 100;
+        const double padding = 0.8;
+        
+        var formatted = new FormattedText(
+            shapeText,
+            CultureInfo.CurrentCulture,
+            FlowDirection.LeftToRight,
+            new Typeface("Arial"),
+            initialFontsize,
+            Brushes.Black);
+        
+        double textWidth = formatted.Width;
+        double textHeight = formatted.Height;
+        
+        double widthScale = maxWidth / textWidth;
+        double heightScale = maxHeight / textHeight;
+        
+        double scale = Math.Min(widthScale, heightScale);
+        
+        return initialFontsize * scale * padding;
     }
 }
