@@ -1,5 +1,4 @@
-﻿using Avalonia.Markup.Xaml.MarkupExtensions;
-using Avalonia.Media;
+﻿using Avalonia.Media;
 using CommunityToolkit.Mvvm.ComponentModel;
 using ShapeEditor.Models;
 
@@ -13,10 +12,76 @@ public partial class MainWindowViewModel : ViewModelBase
     
     [ObservableProperty]
     private Shape _currentShape;
-
+    
     public MainWindowViewModel()
     {
         _currentShape = _rectangle;
+        
+        _rectangle.PropertyChanged += OnShapePropertyChanged;
+        _circle.PropertyChanged += OnShapePropertyChanged;
+    }
+
+    private void OnShapePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (sender == CurrentShape)
+        {
+            switch (e.PropertyName)
+            {
+                case nameof(Shape.Color):
+                    OnPropertyChanged(nameof(FigureColor));
+                    break;
+                case nameof(Shape.Text):
+                    OnPropertyChanged(nameof(FigureText));
+                    break;
+                case nameof(Shape.TextColor):
+                    OnPropertyChanged(nameof(FigureTextColor));
+                    break;
+            }
+        }
+        if (sender == _rectangle && CurrentShape is Rectangle)
+        {
+            switch (e.PropertyName)
+            {
+                case nameof(Rectangle.Width):
+                    OnPropertyChanged(nameof(RectangleWidth));
+                    break;
+                case nameof(Rectangle.Height):
+                    OnPropertyChanged(nameof(RectangleHeight));
+                    break;
+                case nameof(Rectangle.RotationAngle):
+                    OnPropertyChanged(nameof(RectangleRotationAngle));
+                    break;
+            }
+        }
+        else if (sender == _circle && CurrentShape is Circle)
+        {
+            switch (e.PropertyName)
+            {
+                case nameof(Circle.HorizontalSqueeze):
+                    OnPropertyChanged(nameof(CircleHorizontalSqueeze));
+                    break;
+                case nameof(Circle.VerticalSqueeze):
+                    OnPropertyChanged(nameof(CircleVerticalSqueeze));
+                    break;
+            }
+        }
+    }
+
+    partial void OnCurrentShapeChanged(Shape value)
+    {
+        OnPropertyChanged(nameof(IsRectangleSelected));
+        OnPropertyChanged(nameof(IsCircleSelected));
+        
+        OnPropertyChanged(nameof(FigureColor));
+        OnPropertyChanged(nameof(FigureText));
+        OnPropertyChanged(nameof(FigureTextColor));
+        
+        OnPropertyChanged(nameof(RectangleWidth));
+        OnPropertyChanged(nameof(RectangleHeight));
+        OnPropertyChanged(nameof(RectangleRotationAngle));
+        
+        OnPropertyChanged(nameof(CircleHorizontalSqueeze));
+        OnPropertyChanged(nameof(CircleVerticalSqueeze));
     }
 
     
@@ -30,13 +95,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (value && CurrentShape is not Rectangle)
             {
                 CurrentShape = _rectangle;
-                
-                OnPropertyChanged(nameof(IsRectangleSelected));
-                OnPropertyChanged(nameof(IsCircleSelected));
-                
-                OnPropertyChanged(nameof(FigureColor));
-                OnPropertyChanged(nameof(FigureText));
-                OnPropertyChanged(nameof(FigureTextColor));
             }
         }
     }
@@ -50,13 +108,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (value && CurrentShape is not Circle)
             {
                 CurrentShape = _circle;
-                
-                OnPropertyChanged(nameof(IsRectangleSelected));
-                OnPropertyChanged(nameof(IsCircleSelected));
-                
-                OnPropertyChanged(nameof(FigureColor));
-                OnPropertyChanged(nameof(FigureText));
-                OnPropertyChanged(nameof(FigureTextColor));
             }
         }
     }
@@ -70,8 +121,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (CurrentShape.Color != value)
             {
                 CurrentShape.Color = value;
-                OnPropertyChanged(nameof(FigureColor));
-                OnPropertyChanged(nameof(CurrentShape));
             }
         }
     }
@@ -84,8 +133,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (CurrentShape.Text != value)
             {
                 CurrentShape.Text = value;
-                OnPropertyChanged(nameof(FigureText));
-                OnPropertyChanged(nameof(CurrentShape));
             }
         }
     }
@@ -99,8 +146,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (CurrentShape.TextColor != value)
             {
                 CurrentShape.TextColor = value;
-                OnPropertyChanged(nameof(FigureTextColor));
-                OnPropertyChanged(nameof(CurrentShape));
             }
         }
     }
@@ -115,8 +160,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (_rectangle.Width != value)
             {
                 _rectangle.Width = value;
-                OnPropertyChanged(nameof(RectangleWidth));
-                OnPropertyChanged(nameof(CurrentShape));
             }
         }
     }
@@ -129,8 +172,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (_rectangle.Height != value)
             {
                 _rectangle.Height = value;
-                OnPropertyChanged(nameof(RectangleHeight));
-                OnPropertyChanged(nameof(CurrentShape));
             }
         }
     }
@@ -142,8 +183,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (_rectangle.RotationAngle != value)
             {
                 _rectangle.RotationAngle = value;
-                OnPropertyChanged(nameof(RectangleRotationAngle));
-                OnPropertyChanged(nameof(CurrentShape));
             }
         }
     }
@@ -157,8 +196,7 @@ public partial class MainWindowViewModel : ViewModelBase
             if (_circle.HorizontalSqueeze != value)
             {
                 _circle.HorizontalSqueeze = value;
-                OnPropertyChanged(nameof(CircleHorizontalSqueeze));
-                OnPropertyChanged(nameof(CurrentShape));
+
             }
         }
     }
@@ -171,8 +209,6 @@ public partial class MainWindowViewModel : ViewModelBase
             if (_circle.VerticalSqueeze != value)
             {
                 _circle.VerticalSqueeze = value;
-                OnPropertyChanged(nameof(CircleVerticalSqueeze));
-                OnPropertyChanged(nameof(CurrentShape));
             }
         }
     }
