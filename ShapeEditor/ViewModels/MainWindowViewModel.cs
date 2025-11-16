@@ -11,74 +11,35 @@ public partial class MainWindowViewModel : ViewModelBase
     
     private readonly Circle _circle = new ();
     
+    private const double MinRectangleSideSize = 10.0;
+    private const double MinCircleSqueeze = 0.1;
+    
     [ObservableProperty]
     private Shape _currentShape;
     
     [ObservableProperty]
-    private double _maxRectangleWidth;
+    private double _maxRectangleWidth = 500.0;
     
     [ObservableProperty]
-    private double _maxRectangleHeight;
+    private double _maxRectangleHeight = 500.0;
     
     [ObservableProperty]
-    private double _maxHorizontalSqueeze = 3.0; // Значение по умолчанию
+    private double _maxHorizontalSqueeze = 3.0; 
 
     [ObservableProperty]
     private double _maxVerticalSqueeze = 3.0;
     
+    [ObservableProperty]
+    private double _canvasWidth;
+    
+    [ObservableProperty]
+    private double _canvasHeight;
+    
     public MainWindowViewModel()
     {
         _currentShape = _rectangle;
-        
-        _rectangle.PropertyChanged += OnShapePropertyChanged;
-        _circle.PropertyChanged += OnShapePropertyChanged;
     }
 
-    private void OnShapePropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
-    {
-        if (sender == CurrentShape)
-        {
-            switch (e.PropertyName)
-            {
-                case nameof(Shape.Color):
-                    OnPropertyChanged(nameof(FigureColor));
-                    break;
-                case nameof(Shape.Text):
-                    OnPropertyChanged(nameof(FigureText));
-                    break;
-                case nameof(Shape.TextColor):
-                    OnPropertyChanged(nameof(FigureTextColor));
-                    break;
-            }
-        }
-        if (sender == _rectangle && CurrentShape is Rectangle)
-        {
-            switch (e.PropertyName)
-            {
-                case nameof(Rectangle.Width):
-                    OnPropertyChanged(nameof(RectangleWidth));
-                    break;
-                case nameof(Rectangle.Height):
-                    OnPropertyChanged(nameof(RectangleHeight));
-                    break;
-                case nameof(Rectangle.RotationAngle):
-                    OnPropertyChanged(nameof(RectangleRotationAngle));
-                    break;
-            }
-        }
-        else if (sender == _circle && CurrentShape is Circle)
-        {
-            switch (e.PropertyName)
-            {
-                case nameof(Circle.HorizontalSqueeze):
-                    OnPropertyChanged(nameof(CircleHorizontalSqueeze));
-                    break;
-                case nameof(Circle.VerticalSqueeze):
-                    OnPropertyChanged(nameof(CircleVerticalSqueeze));
-                    break;
-            }
-        }
-    }
 
     partial void OnCurrentShapeChanged(Shape value)
     {
@@ -88,46 +49,53 @@ public partial class MainWindowViewModel : ViewModelBase
         OnPropertyChanged(nameof(FigureColor));
         OnPropertyChanged(nameof(FigureText));
         OnPropertyChanged(nameof(FigureTextColor));
-        
-        OnPropertyChanged(nameof(RectangleWidth));
-        OnPropertyChanged(nameof(RectangleHeight));
-        OnPropertyChanged(nameof(RectangleRotationAngle));
-        
-        OnPropertyChanged(nameof(CircleHorizontalSqueeze));
-        OnPropertyChanged(nameof(CircleVerticalSqueeze));
     }
-
-    partial void OnMaxRectangleWidthChanged(double value)
+    
+    partial void OnCanvasWidthChanged(double value)
     {
+        MaxRectangleWidth = value;
+
         if (RectangleWidth > value)
         {
             RectangleWidth = value;
         }
+        
+        UpdateSqueezeLimits();
     }
-
-    partial void OnMaxRectangleHeightChanged(double value)
+    partial void OnCanvasHeightChanged(double value)
     {
+        MaxRectangleHeight = value;
+
         if (RectangleHeight > value)
         {
             RectangleHeight = value;
         }
+        
+        UpdateSqueezeLimits();
     }
-    partial void OnMaxHorizontalSqueezeChanged(double value)
+
+    private void UpdateSqueezeLimits()
     {
-        if (CircleHorizontalSqueeze > value)
+        double baseRadius = Math.Min(CanvasWidth, CanvasHeight) * 0.45;
+            
+        if (baseRadius > 0)
         {
-            CircleHorizontalSqueeze = value;
+            MaxHorizontalSqueeze = CanvasWidth / (baseRadius * 2);
+            MaxVerticalSqueeze = CanvasHeight / (baseRadius * 2);
+        }
+
+        if (CircleHorizontalSqueeze > MaxHorizontalSqueeze)
+        {
+            CircleHorizontalSqueeze = MaxHorizontalSqueeze;
+        }
+
+        if (CircleVerticalSqueeze > MaxVerticalSqueeze)
+        {
+            CircleVerticalSqueeze = MaxVerticalSqueeze;
         }
     }
 
-    partial void OnMaxVerticalSqueezeChanged(double value)
-    {
-        if (CircleVerticalSqueeze > value)
-        {
-            CircleVerticalSqueeze = value;
-        }
-    }
-    
+
     // for selection buttons
     public bool IsRectangleSelected
     {
@@ -159,38 +127,20 @@ public partial class MainWindowViewModel : ViewModelBase
     public Color FigureColor
     {
         get => CurrentShape.Color;
-        set
-        {
-            if (CurrentShape.Color != value)
-            {
-                CurrentShape.Color = value;
-            }
-        }
+        set => SetProperty(CurrentShape.Color, value,CurrentShape, (shape, val) => shape.Color = val );
     }
 
     public string FigureText
     {
         get => CurrentShape.Text;
-        set
-        {
-            if (CurrentShape.Text != value)
-            {
-                CurrentShape.Text = value;
-            }
-        }
+        set => SetProperty(CurrentShape.Text, value ?? string.Empty,CurrentShape, (shape, val) => shape.Text = val );
     }
 
     public Color FigureTextColor
     {
         get => CurrentShape.TextColor;
 
-        set
-        {
-            if (CurrentShape.TextColor != value)
-            {
-                CurrentShape.TextColor = value;
-            }
-        }
+        set => SetProperty(CurrentShape.TextColor, value,CurrentShape, (shape, val) => shape.TextColor = val );
     }
     
     // rectangle fields
@@ -198,61 +148,31 @@ public partial class MainWindowViewModel : ViewModelBase
     public double RectangleWidth
     {
         get => _rectangle.Width;
-        set
-        {
-            if (_rectangle.Width != value)
-            {
-                _rectangle.Width = value;
-            }
-        }
+        set => SetProperty(_rectangle.Width, Math.Clamp(value,MinRectangleSideSize,MaxRectangleWidth), _rectangle, (rect, val) => rect.Width = val );
     }
     
     public double RectangleHeight
     {
         get => _rectangle.Height;
-        set
-        {
-            if (_rectangle.Height != value)
-            {
-                _rectangle.Height = value;
-            }
-        }
+        set => SetProperty(_rectangle.Height, Math.Clamp(value,MinRectangleSideSize,MaxRectangleHeight), _rectangle, (rect, val) => rect.Height = val );
     }
+    
     public double RectangleRotationAngle
     {
         get => _rectangle.RotationAngle;
-        set
-        {
-            if (_rectangle.RotationAngle != value)
-            {
-                _rectangle.RotationAngle = value;
-            }
-        }
+        set => SetProperty(_rectangle.RotationAngle, value, _rectangle, (rect, val) => rect.RotationAngle = val );
     }
     
     // circle fields
     public double CircleHorizontalSqueeze
     {
         get => _circle.HorizontalSqueeze;
-        set
-        {
-            if (_circle.HorizontalSqueeze != value)
-            {
-                _circle.HorizontalSqueeze = value;
-
-            }
-        }
+        set => SetProperty(_circle.HorizontalSqueeze, Math.Clamp(value,MinCircleSqueeze,MaxHorizontalSqueeze), _circle, (circle, val) => circle.HorizontalSqueeze = val );
     }
 
     public double CircleVerticalSqueeze
     {
         get => _circle.VerticalSqueeze;
-        set
-        {
-            if (_circle.VerticalSqueeze != value)
-            {
-                _circle.VerticalSqueeze = value;
-            }
-        }
+        set => SetProperty(_circle.VerticalSqueeze, Math.Clamp(value,MinCircleSqueeze,MaxVerticalSqueeze), _circle, (circle, val) => circle.VerticalSqueeze = val );
     }
 }

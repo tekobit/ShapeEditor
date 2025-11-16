@@ -19,6 +19,17 @@ public partial class ShapeCanvas : Control
         get => GetValue(ShapeProperty);
         set => SetValue(ShapeProperty, value);
     }
+    
+    public double CanvasActualWidth
+    {
+        get => GetValue(CanvasActualWidthProperty);
+        private set => SetValue(CanvasActualWidthProperty, value);
+    }
+    public double CanvasActualHeight
+    {
+        get => GetValue(CanvasActualHeightProperty);
+        private set => SetValue(CanvasActualHeightProperty, value);
+    }
 
     static ShapeCanvas()
     {
@@ -27,6 +38,12 @@ public partial class ShapeCanvas : Control
 
     public static readonly StyledProperty<Shape?> ShapeProperty =
         AvaloniaProperty.Register<ShapeCanvas, Shape?>(nameof(Shape));
+    
+    public static readonly StyledProperty<double> CanvasActualWidthProperty =
+        AvaloniaProperty.Register<ShapeCanvas,double>(nameof(CanvasActualWidth));
+    
+    public static readonly StyledProperty<double> CanvasActualHeightProperty =
+        AvaloniaProperty.Register<ShapeCanvas, double>(nameof(CanvasActualHeight));
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -56,19 +73,8 @@ public partial class ShapeCanvas : Control
     {
         var arrangedSize = base.ArrangeOverride(finalSize);
 
-        if (DataContext is ViewModels.MainWindowViewModel vm)
-        {
-            vm.MaxRectangleWidth = arrangedSize.Width;
-            vm.MaxRectangleHeight = arrangedSize.Height;
-            
-            double baseRadius = Math.Min(arrangedSize.Width, arrangedSize.Height) * 0.45;
-            
-            if (baseRadius > 0)
-            {
-                vm.MaxHorizontalSqueeze = arrangedSize.Width / (baseRadius * 2);
-                vm.MaxVerticalSqueeze = arrangedSize.Height / (baseRadius * 2);
-            }
-        }
+        CanvasActualHeight = arrangedSize.Height;
+        CanvasActualWidth = arrangedSize.Width;
 
         return arrangedSize;
     }

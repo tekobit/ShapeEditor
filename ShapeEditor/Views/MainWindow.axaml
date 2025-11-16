@@ -9,69 +9,129 @@
         x:DataType="vm:MainWindowViewModel"
         Icon="/Assets/avalonia-logo.ico"
         Title="ShapeEditor"
-        MinWidth="450" MinHeight="350">
+        MinWidth="450" MinHeight="350"
+        xmlns:converters="using:ShapeEditor.Converters">
+    <Window.Resources>
+        <converters:NullToMinConverter x:Key="NullToMin10" MinValue="10.0" />
+        <converters:NullToMinConverter x:Key="NullToMin0" MinValue="0" />
+        <converters:NullToMinConverter x:Key="NullToMin1" MinValue="1" />
+    </Window.Resources>
 
     <Grid ColumnDefinitions="Auto,*">
-        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" MinWidth="150">
+        <ScrollViewer Grid.Column="0" VerticalScrollBarVisibility="Auto" MinWidth="150" MaxWidth="300">
             <StackPanel Margin="10" Spacing="10">
-                
-                <TextBlock Text="Choose figure:" FontWeight="Bold"/>
+
+                <TextBlock Text="Choose figure:" FontWeight="Bold" />
                 <StackPanel Orientation="Horizontal" Spacing="10">
-                    <RadioButton Content="Rectangle" IsChecked="{Binding IsRectangleSelected}"/>
-                    <RadioButton Content="Circle" IsChecked="{Binding IsCircleSelected}"/>
+                    <RadioButton Content="Rectangle" IsChecked="{Binding IsRectangleSelected}" />
+                    <RadioButton Content="Circle" IsChecked="{Binding IsCircleSelected}" />
                 </StackPanel>
-                
-                <TextBlock Text="Configuration:" FontWeight="Bold" Margin="0,15,0,0"/>
-                <TextBlock Text="Figure color"/>
-                <ColorPicker Color="{Binding FigureColor}" HorizontalAlignment="Left"/>
-                
-                <TextBlock Text="Figure text"/>
-                <TextBox Text="{Binding FigureText}"/>
-                
-                <TextBlock Text="Text color"/>
-                <ColorPicker Color="{Binding FigureTextColor}" HorizontalAlignment="Left"/>
+
+                <TextBlock Text="Configuration:" FontWeight="Bold" Margin="0,15,0,0" />
+                <TextBlock Text="Figure color" />
+                <ColorPicker Color="{Binding FigureColor}" HorizontalAlignment="Left" />
+
+                <TextBlock Text="Figure text" />
+                <TextBox Text="{Binding FigureText}" TextWrapping="Wrap" AcceptsReturn="True" />
+
+                <TextBlock Text="Text color" />
+                <ColorPicker Color="{Binding FigureTextColor}" HorizontalAlignment="Left" />
 
                 <StackPanel Spacing="5" IsVisible="{Binding IsRectangleSelected}">
-                    <TextBlock Text="Width"/>
+                    <TextBlock Text="Width" />
                     <Grid ColumnDefinitions="*,60">
-                        <Slider Grid.Column="0" Minimum="10" Maximum="{Binding MaxRectangleWidth}" Value="{Binding RectangleWidth}" Margin="0,0,5,0"/>
-                        <TextBox Grid.Column="1" Text="{Binding RectangleWidth, StringFormat='{}{0:F2}'}" TextAlignment="Center" Height="20" VerticalContentAlignment="Center" Padding="0"/>
+                        <Slider Grid.Column="0" Minimum="10" Maximum="{Binding MaxRectangleWidth}"
+                                Value="{Binding RectangleWidth}" Margin="0,0,5,0" />
+                        <NumericUpDown Grid.Column="1"
+                                       Value="{Binding RectangleWidth, Converter={StaticResource NullToMin10}}"
+                                       Minimum="10"
+                                       Maximum="{Binding MaxRectangleWidth}"
+                                       FormatString="F2"
+                                       TextAlignment="Center"
+                                       Height="20"
+                                       VerticalContentAlignment="Center"
+                                       Padding="0"
+                                       ShowButtonSpinner="False"
+                                       ClipValueToMinMax="True" />
                     </Grid>
-                    
-                    <TextBlock Text="Height"/>
+
+                    <TextBlock Text="Height" />
                     <Grid ColumnDefinitions="*,60">
-                        <Slider Grid.Column="0" Minimum="10" Maximum="{Binding MaxRectangleHeight}" Value="{Binding RectangleHeight}" Margin="0,0,5,0"/>
-                        <TextBox Grid.Column="1" Text="{Binding RectangleHeight, StringFormat='{}{0:F2}'}" TextAlignment="Center" Height="20" VerticalContentAlignment="Center" Padding="0"/>
+                        <Slider Grid.Column="0" Minimum="10" Maximum="{Binding MaxRectangleHeight}"
+                                Value="{Binding RectangleHeight}" Margin="0,0,5,0" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding RectangleHeight, Converter={StaticResource NullToMin10}}"
+                                       Minimum="10"
+                                       Maximum="{Binding MaxRectangleHeight}"
+                                       FormatString="F2"
+                                       TextAlignment="Center"
+                                       Height="20"
+                                       VerticalContentAlignment="Center"
+                                       Padding="0"
+                                       ShowButtonSpinner="False"
+                                       ClipValueToMinMax="True" />
                     </Grid>
-                    
-                    <TextBlock Text="Rotation angle"/>
+
+                    <TextBlock Text="Rotation angle" />
                     <Grid ColumnDefinitions="*,60">
-                        <Slider Grid.Column="0" Minimum="0" Maximum="360" Value="{Binding RectangleRotationAngle}" Margin="0,0,5,0"/>
-                        <TextBox Grid.Column="1" Text="{Binding RectangleRotationAngle, StringFormat='{}{0:F2}'}" TextAlignment="Center" Height="20" VerticalContentAlignment="Center" Padding="0"/>
+                        <Slider Grid.Column="0" Minimum="0" Maximum="360" Value="{Binding RectangleRotationAngle}"
+                                Margin="0,0,5,0" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding RectangleRotationAngle, Converter={StaticResource NullToMin0}}"
+                                       Minimum="0"
+                                       Maximum="360"
+                                       FormatString="F2"
+                                       TextAlignment="Center"
+                                       Height="20"
+                                       VerticalContentAlignment="Center"
+                                       Padding="0"
+                                       ShowButtonSpinner="False"
+                                       ClipValueToMinMax="True" />
                     </Grid>
                 </StackPanel>
 
                 <StackPanel Spacing="5" IsVisible="{Binding IsCircleSelected}">
-                    <TextBlock Text="Horizontal squeeze"/>
+                    <TextBlock Text="Horizontal squeeze" />
                     <Grid ColumnDefinitions="*,60">
-                        <Slider Grid.Column="0" Minimum="0.1" Maximum="{Binding MaxHorizontalSqueeze}" Value="{Binding CircleHorizontalSqueeze}" Margin="0,0,5,0"/>
-                        <TextBox Grid.Column="1" Text="{Binding CircleHorizontalSqueeze, StringFormat='{}{0:F2}'}" TextAlignment="Center" Height="20" VerticalContentAlignment="Center" Padding="0"/>
+                        <Slider Grid.Column="0" Minimum="0.1" Maximum="{Binding MaxHorizontalSqueeze}"
+                                Value="{Binding CircleHorizontalSqueeze}" Margin="0,0,5,0" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding CircleHorizontalSqueeze, Converter={StaticResource NullToMin1}}"
+                                       Minimum="0.1"
+                                       Maximum="{Binding MaxHorizontalSqueeze}"
+                                       FormatString="F2"
+                                       TextAlignment="Center"
+                                       Height="20"
+                                       VerticalContentAlignment="Center"
+                                       Padding="0"
+                                       ShowButtonSpinner="False"
+                                       ClipValueToMinMax="True" />
                     </Grid>
 
-                    <TextBlock Text="Vertical squeeze"/>
+                    <TextBlock Text="Vertical squeeze" />
                     <Grid ColumnDefinitions="*,60">
-                        <Slider Grid.Column="0" Minimum="0.1" Maximum="{Binding MaxVerticalSqueeze}" Value="{Binding CircleVerticalSqueeze}" Margin="0,0,5,0"/>
-                        <TextBox Grid.Column="1" Text="{Binding CircleVerticalSqueeze, StringFormat='{}{0:F2}'}" TextAlignment="Center" Height="20" VerticalContentAlignment="Center" Padding="0"/>
+                        <Slider Grid.Column="0" Minimum="0.1" Maximum="{Binding MaxVerticalSqueeze}"
+                                Value="{Binding CircleVerticalSqueeze}" Margin="0,0,5,0" />
+                        <NumericUpDown Grid.Column="1" Value="{Binding CircleVerticalSqueeze, Converter={StaticResource NullToMin1}}"
+                                       Minimum="0.1"
+                                       Maximum="{Binding MaxVerticalSqueeze}"
+                                       FormatString="F2"
+                                       TextAlignment="Center"
+                                       Height="20"
+                                       VerticalContentAlignment="Center"
+                                       Padding="0"
+                                       ShowButtonSpinner="False"
+                                       ClipValueToMinMax="True" />
                     </Grid>
                 </StackPanel>
 
             </StackPanel>
-            
+
         </ScrollViewer>
 
-        <local:ShapeCanvas Grid.Column="1" 
+        <local:ShapeCanvas Grid.Column="1"
                            Margin="0,10,10,10"
                            Shape="{Binding CurrentShape}"
-                           ClipToBounds="True"/>
+                           ClipToBounds="True" 
+                           CanvasActualHeight="{Binding CanvasHeight, Mode=OneWayToSource}"
+                           CanvasActualWidth="{Binding CanvasWidth, Mode=OneWayToSource}"
+                           />
     </Grid>
 </Window>
